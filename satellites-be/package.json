@@ -27,7 +27,7 @@
     "@satellites/types": "file:../packages/types",
     "@sentry/node": "^10.62.0",
     "@wasmer/sgp4": "file:vendor/wasmer-sgp4",
-    "better-sqlite3": "^12.9.0",
+    "better-sqlite3": "^13.0.1",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
