@@ -45,7 +45,7 @@
     "@angular/cli": "^21.0.2",
     "@angular/compiler-cli": "^21.0.0",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.61.1",
+    "@playwright/test": "^1.62.0",
     "angular-eslint": "^21.4.0",
     "eslint": "^10.6.0",
     "jsdom": "^27.1.0",
