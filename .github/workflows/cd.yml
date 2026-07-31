@@ -31,7 +31,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push backend
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ./satellites-be
           push: true
@@ -40,7 +40,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Build and push nginx/frontend
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./nginx/Dockerfile
