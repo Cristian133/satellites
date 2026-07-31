@@ -1,0 +1,16 @@
+apiVersion: 1
+
+# Placeholder contact point so the alert rules in rules.yml have somewhere
+# to route to out of the box. The URL below is intentionally invalid —
+# replace it (or add a new contact point) with a real Slack/Discord/
+# PagerDuty webhook, or an email receiver, from Grafana's Alerting UI
+# (Alerting → Contact points) once you have credentials for one.
+contactPoints:
+  - orgId: 1
+    name: satellites-placeholder
+    receivers:
+      - uid: satellites-placeholder-webhook
+        type: webhook
+        settings:
+          url: https://CHANGE-ME.invalid/satellites-alerts
+        disableResolveMessage: false

@@ -12,7 +12,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Subject, Subscription, debounceTime, switchMap } from 'rxjs';
+import { Subject, Subscription, catchError, debounceTime, of, switchMap } from 'rxjs';
 import { SatelliteService } from '../../../core/services/satellite.service';
 import type { SatelliteSummary, OrbitClass, RecentSearch } from '../../../core/models/satellite.model';
 
@@ -200,7 +200,11 @@ export class SatelliteSearch implements OnInit, OnDestroy {
       debounceTime(200),
       switchMap(q => {
         this.loading.set(true);
-        return this.service.searchSatellites(q);
+        return this.service.searchSatellites(q).pipe(
+          // A failed request must not terminate this long-lived stream —
+          // otherwise every later keystroke would silently stop searching.
+          catchError(() => of<SatelliteSummary[]>([])),
+        );
       }),
     ).subscribe(sats => {
       this.results.set(sats);

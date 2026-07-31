@@ -9,6 +9,9 @@ import { sunDirectionEcef, isInEarthShadow, sunElevationDeg } from "../math/sun.
 import { stdMagnitude, apparentMagnitude }                    from "../math/magnitude.js";
 import { getCelestialPositions }  from "../math/celestial.js";
 import type { PassPoint, SatellitePass, FindPassesResult } from "@satellites/types";
+import type { Observer, FindPassesOptions, TleData, PassesWorkerData } from "./passes.worker.types.js";
+
+export type { Observer, FindPassesOptions, TleData, PassesWorkerData } from "./passes.worker.types.js";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -19,33 +22,6 @@ const EARTH_E2     = 2 / 298.257223563 - (1 / 298.257223563) ** 2;
 const STEP_S       = 30;
 const TWILIGHT_DEG = -6;
 const BINARY_ITERS = 12;
-
-// ─── Public types ─────────────────────────────────────────────────────────────
-
-export interface Observer {
-  lat_deg: number;
-  lon_deg: number;
-  alt_km:  number;
-}
-
-export interface FindPassesOptions {
-  days?:             number;
-  minElevation_deg?: number;
-}
-
-export interface TleData {
-  name:     string;
-  line1:    string;
-  line2:    string;
-  epoch_ms: number;
-}
-
-export interface PassesWorkerData {
-  tleRow:   TleData;
-  noradId:  number;
-  observer: Observer;
-  opts:     FindPassesOptions;
-}
 
 // ─── Internal helpers ─────────────────────────────────────────────────────────
 
@@ -231,6 +207,13 @@ async function run(): Promise<void> {
   parentPort!.postMessage({ ok: true, result });
 }
 
-run().catch((err: unknown) => {
-  parentPort!.postMessage({ ok: false, error: err instanceof Error ? err.message : String(err) });
-});
+// `parentPort` is only non-null when this module is loaded by an actual
+// `worker_threads.Worker`. Guarding avoids an unhandled rejection when the
+// module is imported directly elsewhere (e.g. unit tests importing
+// `findPasses`) — `workerData` would be undefined and there'd be no port
+// to report the failure to anyway.
+if (parentPort) {
+  run().catch((err: unknown) => {
+    parentPort!.postMessage({ ok: false, error: err instanceof Error ? err.message : String(err) });
+  });
+}

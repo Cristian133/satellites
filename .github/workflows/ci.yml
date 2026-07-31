@@ -21,6 +21,11 @@ jobs:
           cache: 'npm'
           cache-dependency-path: satellites-be/package-lock.json
       - run: npm ci
+      # Non-blocking: surfaces known-vulnerability advisories in the PR/run
+      # log without failing CI on transitive dev-only findings that may not
+      # yet have a compatible fix. Dependabot (see .github/dependabot.yml)
+      # handles the actual remediation via per-dependency PRs.
+      - run: npm audit --audit-level=high || true
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
@@ -40,6 +45,7 @@ jobs:
           cache: 'npm'
           cache-dependency-path: satellites-fe/package-lock.json
       - run: npm ci
+      - run: npm audit --audit-level=high || true
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test -- --watch=false

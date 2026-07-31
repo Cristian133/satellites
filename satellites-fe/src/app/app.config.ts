@@ -1,9 +1,10 @@
 import { ApplicationConfig, ErrorHandler, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import * as Sentry from '@sentry/angular';
 import { routes } from './app.routes';
 import { environment } from '../environments/environment';
+import { errorInterceptor } from './core/interceptors/error.interceptor';
 
 if (environment.sentryDsn) {
   Sentry.init({
@@ -17,7 +18,7 @@ if (environment.sentryDsn) {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([errorInterceptor])),
     provideRouter(routes),
     {
       provide:  ErrorHandler,

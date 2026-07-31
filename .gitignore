@@ -49,3 +49,6 @@ Thumbs.db
 .npm
 .eslintcache
 .stylelintcache
+
+# Generated at runtime by pass-prediction.service.ts (dev-mode tsx worker bootstrap)
+satellites-be/src/workers/.passes.worker.bootstrap.generated.mjs

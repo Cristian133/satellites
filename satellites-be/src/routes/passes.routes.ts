@@ -1,17 +1,11 @@
 "use strict";
 
 import { Router }     from "express";
-import rateLimit      from "express-rate-limit";
 import type Database  from "better-sqlite3";
 import { makePassesController } from "../controllers/passes.controller.js";
+import { createRateLimiter }    from "../middleware/rate-limit.js";
 
-const passesLimiter = rateLimit({
-  windowMs:       60_000,
-  max:            30,
-  standardHeaders: true,
-  legacyHeaders:   false,
-  message:         { error: "Too many requests — try again in a minute" },
-});
+const passesLimiter = createRateLimiter(30);
 
 export function passesRouter(db: Database.Database): Router {
   const router = Router();

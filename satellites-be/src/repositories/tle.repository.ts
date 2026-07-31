@@ -306,7 +306,21 @@ export function finishSyncLog(db: Database.Database, id: number, p: FinishSyncPa
   );
 }
 
+// Starlink has thousands of active satellites; recomputing altitude/status
+// for every one of them on every request is wasteful given the underlying
+// TLE catalog only changes on sync (every few hours, see SYNC_SCHEDULE).
+// A short TTL cache absorbs repeated polling without needing an explicit
+// invalidation hook wired into the sync pipeline.
+const CENSUS_CACHE_TTL_MS = 5 * 60_000;
+interface CensusCacheEntry { computedAt: number; result: StarlinkCensusResult }
+const censusCache = new WeakMap<Database.Database, CensusCacheEntry>();
+
 export function getStarlinkCensus(db: Database.Database): StarlinkCensusResult {
+  const cached = censusCache.get(db);
+  if (cached && Date.now() - cached.computedAt < CENSUS_CACHE_TTL_MS) {
+    return cached.result;
+  }
+
   const rows = db.prepare(`
     SELECT norad_id, name, mean_motion, epoch_ms
       FROM tles
@@ -335,9 +349,12 @@ export function getStarlinkCensus(db: Database.Database): StarlinkCensusResult {
 
   criticalList.sort((a, b) => a.altKm - b.altKm);
 
-  return {
+  const result: StarlinkCensusResult = {
     total, active, climbing, decaying,
     criticalList:   criticalList.slice(0, 10),
     recentLaunches: [...allSatellites].sort((a, b) => b.epochMs - a.epochMs).slice(0, 15),
   };
+
+  censusCache.set(db, { computedAt: Date.now(), result });
+  return result;
 }

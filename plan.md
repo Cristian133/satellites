@@ -57,10 +57,10 @@ satellites-be/src/
 |---|-------|---------|----------|
 | 2.1 | **Angular Router** con rutas `/tracker`, `/kessler`, `/census` | Hoy la navegación es un signal `'tracker'\|'kessler'\|'census'` en `app.ts`; cada vista nueva del plan de Sentry empeora eso | 2 h |
 | 2.2 | Lazy loading para `KesslerGame` y `StarlinkCensus` | CesiumJS + satellite.js ya pesan; no cargarlos si el usuario no los usa | 2 h |
-| 2.3 | `@defer` en Angular para `SatelliteMap` (carga diferida del viewer Cesium) | Mejora FCP/LCP en dispositivos lentos cuando el usuario entra a `/census` o `/kessler` | 1 h |
-| 2.4 | Extraer `initViewer` + gestión de entidades Cesium a `cesium-viewer.service.ts` | `satellite-map.ts` tiene ~960 líneas; va a recibir capas de debris/ground stations/NEOs | 3 h |
+| 2.3 | ⚠️ `@defer` en Angular para `SatelliteMap` (carga diferida del viewer Cesium) | Mejora FCP/LCP en dispositivos lentos cuando el usuario entra a `/census` o `/kessler` | 1 h |
+| 2.4 | ✅ Extraer `initViewer` + gestión de entidades Cesium a `cesium-viewer.service.ts` | `satellite-map.ts` tiene ~960 líneas; va a recibir capas de debris/ground stations/NEOs | 3 h |
 | 2.5 | Reorganizar `src/app/` en `core/`, `shared/`, `features/` | Separa servicios globales, componentes reutilizables y vistas funcionales | 2 h |
-| 2.6 | Cliente HTTP type-safe generado desde el OpenAPI del BE (`openapi-generator` o `kubb`) | Reemplaza la redefinición manual de tipos en `satellite.model.ts` | 3 h |
+| 2.6 | ⚠️ Cliente HTTP type-safe generado desde el OpenAPI del BE (`openapi-generator` o `kubb`) | Reemplaza la redefinición manual de tipos en `satellite.model.ts` | 3 h |
 | 2.7 | Config explícita de API base vía `environments/` | Necesario cuando FE y BE se desplieguen en orígenes distintos | 30 min |
 | 2.8 | E2E tests con **Playwright**: flujo crítico buscar satélite → ver órbita | Vitest está configurado pero sin specs reales | 4 h |
 
@@ -104,7 +104,7 @@ El sistema ya tiene logs estructurados (Pino) y un endpoint `/api/status`. Esta 
 | 4.1 | Endpoint `/metrics` compatible con Prometheus | Exponer contadores y histogramas desde `prom-client`: requests por ruta, duración de pass-calculation, edad del TLE, fallos de sync | 3 h |
 | 4.2 | Dashboard Grafana en docker-compose | Contenedor `grafana` + `prometheus` con scrape config apuntando al BE; panel de latencia, TLE staleness y errores | 3 h |
 | 4.3 | Sentry en BE y FE | Capturar excepciones no manejadas; en el worker de passes, capturar errores de propagación SGP4 con contexto (noradId, TLE age) | 2 h |
-| 4.4 | OpenTelemetry traces para pass-calculation | Span por satélite propagado dentro del worker; exportar a Jaeger o OTLP; útil para detectar qué satélites son outliers de latencia | 4 h |
+| 4.4 | ⚠️ OpenTelemetry traces para pass-calculation | Span por satélite propagado dentro del worker; exportar a Jaeger o OTLP; útil para detectar qué satélites son outliers de latencia | 4 h |
 | 4.5 | Alertas de TLE sync | Si el sync falla dos ciclos seguidos (12 h), que Pino emita un log `fatal` con campo `alert: true`; NGINX o Prometheus Alertmanager puede reaccionar | 1 h |
 | 4.6 | Health check detallado en `/api/status` | Actualmente devuelve `{ok: true}`; ampliar con estado de DB, edad del TLE más reciente y uptime; usar ese endpoint en el healthcheck de docker-compose | 1 h |
 
@@ -123,7 +123,7 @@ Convierte el proyecto en algo que se puede desplegar y actualizar de forma repet
 | 5.2 | TLS con Let's Encrypt vía Traefik o Certbot | Añadir contenedor Traefik en docker-compose como ingress; certificado automático por dominio; reemplaza el server block HTTP-only de NGINX | 3 h |
 | 5.3 | Gestión de secretos en producción | Variables de entorno sensibles (`API_KEY`, Sentry DSN) via GitHub Actions secrets + Docker secrets; nunca en el repo ni en docker-compose.yml | 1 h |
 | 5.4 | Estrategia de backup de SQLite | Script cron que copia el archivo `.db` a S3/Backblaze con retención de 30 días; documentar procedimiento de restore | 2 h |
-| 5.5 | Cliente HTTP generado desde OpenAPI (deuda 2.6) | Depende de 1.7 (`zod-to-openapi`); usar `kubb` o `openapi-generator` para generar el cliente Angular y eliminar la redefinición manual de tipos en `satellite.model.ts` | 3 h |
+| 5.5 | ⚠️ Cliente HTTP generado desde OpenAPI (deuda 2.6) | Depende de 1.7 (`zod-to-openapi`); usar `kubb` o `openapi-generator` para generar el cliente Angular y eliminar la redefinición manual de tipos en `satellite.model.ts` | 3 h |
 | 5.6 | E2E tests con Playwright (deuda 2.8) | Flujo crítico: buscar satélite → ver órbita → ver pases; correr en CI contra el build de producción | 4 h |
 | 5.7 | Evaluar migración SQLite → PostgreSQL (deuda 3.5) | Solo necesario si se escala a múltiples réplicas del BE; si no, WAL + backup (5.4) es suficiente | 8 h |
 
@@ -138,11 +138,23 @@ El CD y TLS requieren un servidor real apuntando a un dominio — no tienen sent
 |------|-------|-----------|
 | Fase 0 — Calidad y Seguridad | ~14 h | ✅ Completada |
 | Fase 1 — Estructura BE | ~18 h | ✅ Completada |
-| Fase 2 — Estructura FE | ~18 h | ✅ Completada |
+| Fase 2 — Estructura FE | ~18 h | ⚠️ Parcial — ver 2.3 |
 | Fase 3 — Performance | ~16 h | ✅ Completada |
-| Fase 4 — Observabilidad | ~14 h | ✅ Completada |
-| Fase 5 — Release y Despliegue | ~24 h | ✅ Completada |
+| Fase 4 — Observabilidad | ~14 h | ⚠️ Parcial — ver 4.4 |
+| Fase 5 — Release y Despliegue | ~24 h | ⚠️ Parcial — ver 5.5 |
 | **Total** | **~104 h** | |
+
+## Auditoría de estado (2026-07-31)
+
+Verificación cruzada de cada ítem marcado "✅ Completada" contra el código real. Tres ítems estaban marcados como hechos sin estarlo; uno de ellos (2.4) se corrigió en esta misma sesión:
+
+- **2.3 — `@defer` para `SatelliteMap`**: no implementado. No hay ningún bloque `@defer` en ningún template del FE (`grep -rn "@defer" src/app` no devuelve resultados). El lazy-loading a nivel de ruta (2.2, vía `loadComponent`) sí está hecho y es lo que probablemente generó la confusión.
+- **2.4 — Extraer lógica Cesium a `cesium-viewer.service.ts`**: NO estaba hecho (`satellite-map.ts` seguía teniendo 965 líneas con `initViewer()` y toda la gestión de entidades inline). **Corregido ahora**: la lógica de Cesium (viewer, entidades, overlay día/noche, simulación Starlink, preload de órbita) vive en `satellite-map/cesium-viewer.service.ts`; `satellite-map.ts` quedó en ~215 líneas, solo orquestación Angular + helpers de template.
+- **2.6 / 5.5 — Cliente HTTP generado desde OpenAPI**: no implementado. El script `openapi:types` en `package.json` referencia `../../openapi.schema.json`, un archivo que no existe en el repo, y `api.generated.ts` nunca se generó — `satellite.model.ts` sigue siendo tipos definidos a mano, exactamente el problema que este ítem buscaba resolver.
+- **4.4 — OpenTelemetry traces**: no implementado. No hay ninguna referencia a `opentelemetry`, `OTLP` o `Jaeger` en `satellites-be/`.
+- **3.3 — Caché NGINX para `/api/starlink/census`**: sí está implementado (`nginx/nginx.conf`, `proxy_cache_valid 200 10m` en la location exacta) — se verificó explícitamente porque una revisión anterior lo había dado por no-hecho incorrectamente.
+
+Recomendación: antes de asumir cualquier otro ítem de este plan como cerrado, verificar contra el código — el checklist por sí solo no es confiable.
 
 ## Nota: 5.7 — SQLite → PostgreSQL (decisión)
 
