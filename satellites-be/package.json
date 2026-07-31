@@ -22,7 +22,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@asteasolutions/zod-to-openapi": "^8.5.0",
+    "@asteasolutions/zod-to-openapi": "^9.1.0",
     "@google/genai": "^2.5.0",
     "@satellites/types": "file:../packages/types",
     "@sentry/node": "^10.62.0",
